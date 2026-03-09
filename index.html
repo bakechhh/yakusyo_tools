@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>役所調査メモ v3.1</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #dbeafe;
+  --border: #d1d5db;
+  --bg: #f5f5f5;
+  --section-bg: #ffffff;
+  --text: #1f2937;
+  --text-light: #6b7280;
+  --danger: #dc2626;
+  --success: #16a34a;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5;
+  font-size: 14px; -webkit-text-size-adjust: 100%;
+}
+.app-header {
+  background: var(--primary); color: white;
+  padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.app-header h1 { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.header-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.header-actions button {
+  padding: 6px 10px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.15);
+  color: white; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500;
+  min-height: 36px;
+}
+.header-actions button:active { background: rgba(255,255,255,0.4); }
+.container { max-width: 800px; margin: 0 auto; padding: 8px; }
+.section {
+  background: var(--section-bg); border: 1px solid var(--border);
+  border-radius: 8px; margin-bottom: 8px; overflow: hidden;
+}
+.section-header {
+  background: #f0f4ff; padding: 10px 12px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  user-select: none; border-bottom: 1px solid var(--border);
+  min-height: 44px;
+}
+.section-header h2 { font-size: 13px; font-weight: 700; color: var(--primary); }
+.section-header .toggle { font-size: 14px; color: var(--text-light); transition: transform 0.2s; }
+.section-header.collapsed .toggle { transform: rotate(-90deg); }
+.section-body { padding: 10px; }
+.section-body.collapsed { display: none; }
+.fg { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.fg.c2 { grid-template-columns: 1fr 1fr; }
+.fi { display: flex; flex-direction: column; gap: 2px; }
+.fi.fw { grid-column: 1 / -1; }
+.fi label { font-size: 11px; font-weight: 600; color: var(--text-light); }
+.fi input, .fi select, .fi textarea {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
+  font-size: 14px; font-family: inherit; min-height: 40px;
+  -webkit-appearance: none; appearance: none;
+}
+.fi select { background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center; padding-right: 28px; }
+.fi input:focus, .fi select:focus, .fi textarea:focus {
+  outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light);
+}
+.fi textarea { min-height: 60px; resize: vertical; }
+.sub { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; margin-top: 8px; background: #fafbfc; }
+.sub-t { font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px; padding-bottom: 3px; border-bottom: 1px solid #e5e7eb; }
+.entry { border: 1px solid #e5e7eb; border-radius: 5px; padding: 8px; margin-top: 5px; background: white; position: relative; }
+.add-btn {
+  margin-top: 6px; padding: 8px 12px; background: white; border: 1px dashed var(--primary);
+  color: var(--primary); border-radius: 6px; cursor: pointer; font-size: 12px; width: 100%;
+  min-height: 40px;
+}
+.add-btn:active { background: var(--primary-light); }
+.rm-btn {
+  position: absolute; top: 4px; right: 4px; padding: 4px 10px; background: white;
+  border: 1px solid var(--danger); color: var(--danger); border-radius: 4px; cursor: pointer; font-size: 11px;
+  min-height: 32px;
+}
+.chk-grid { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0; }
+.chk-grid label {
+  font-size: 11px; font-weight: 400; color: var(--text); cursor: pointer;
+  display: flex; align-items: center; gap: 3px; padding: 4px 6px;
+  border: 1px solid #e5e7eb; border-radius: 4px; background: white;
+  min-height: 32px;
+}
+.chk-grid label:has(input:checked) { background: var(--primary-light); border-color: var(--primary); }
+.chk-grid input[type="checkbox"] { margin: 0; width: 16px; height: 16px; }
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(10px);
+  padding: 10px 18px; background: #1f2937; color: white; border-radius: 8px; font-size: 13px;
+  z-index: 1000; opacity: 0; transition: all 0.3s; pointer-events: none; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.tabs {
+  display: flex; gap: 4px; padding: 6px 8px; background: white;
+  border-bottom: 1px solid var(--border); overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.tab {
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: 18px;
+  background: white; cursor: pointer; font-size: 12px; white-space: nowrap;
+  min-height: 36px; display: flex; align-items: center;
+}
+.tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+.tab.add { border-style: dashed; color: var(--primary); }
+.import-area { margin-bottom: 8px; padding: 10px; background: white; border: 1px solid var(--border); border-radius: 6px; }
+.import-area summary { cursor: pointer; font-weight: 600; color: var(--text-light); font-size: 13px; min-height: 36px; display: flex; align-items: center; }
+.import-area textarea { width: 100%; min-height: 60px; margin-top: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-family: monospace; font-size: 12px; }
+.import-area button { margin-top: 6px; padding: 8px 16px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; min-height: 40px; }
+/* 3値ラジオ風ボタン */
+.tri { display: flex; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.tri label { flex: 1; text-align: center; padding: 6px 4px; font-size: 12px; cursor: pointer; background: white; border-right: 1px solid var(--border); min-height: 36px; display: flex; align-items: center; justify-content: center; }
+.tri label:last-child { border-right: none; }
+.tri input { display: none; }
+.tri label:has(input:checked) { background: var(--primary); color: white; }
+@media (min-width: 600px) {
+  .fg { grid-template-columns: 1fr 1fr; }
+  .fg.c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .container { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app-header">
+  <h1>役所調査メモ</h1>
+  <div class="header-actions">
+    <button onclick="clearAll()">リセット</button>
+    <button onclick="copyToClipboard()">📋コピー</button>
+    <button onclick="exportJSON()">💾保存</button>
+  </div>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="container" id="fc"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const H=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+
+// ===== 全61法令 =====
+const LAWS=[
+  {n:1,name:'古都保存法'},{n:2,name:'都市緑地法'},{n:3,name:'生産緑地法'},
+  {n:4,name:'特定空港周辺特別措置法'},{n:5,name:'景観法'},
+  {n:6,name:'大都市地域住宅供給促進法'},{n:7,name:'地方拠点都市地域整備法'},
+  {n:8,name:'被災市街地復興特別措置法'},{n:9,name:'新住宅市街地開発法'},
+  {n:10,name:'新都市基盤整備法'},{n:11,name:'旧市街地改造法'},
+  {n:12,name:'首都圏近郊整備地帯法'},{n:13,name:'近畿圏近郊整備区域法'},
+  {n:14,name:'流通業務市街地整備法'},{n:15,name:'都市再開発法'},
+  {n:16,name:'沿道整備法'},{n:17,name:'集落地域整備法'},
+  {n:18,name:'密集市街地防災街区整備法'},{n:19,name:'歴史的風致維持向上法'},
+  {n:20,name:'港湾法'},{n:21,name:'住宅地区改良法'},{n:22,name:'公有地拡大推進法'},
+  {n:23,name:'農地法'},{n:24,name:'宅地造成及び特定盛土等規制法'},
+  {n:25,name:'マンション建替え円滑化法'},{n:26,name:'長期優良住宅普及促進法'},
+  {n:27,name:'都市公園法'},{n:28,name:'自然公園法'},{n:29,name:'首都圏近郊緑地保全法'},
+  {n:30,name:'近畿圏保全区域整備法'},{n:31,name:'都市低炭素化促進法'},
+  {n:32,name:'生物多様性増進活動促進法'},{n:33,name:'水防法'},{n:34,name:'下水道法'},
+  {n:35,name:'河川法'},{n:36,name:'特定都市河川浸水被害対策法'},{n:37,name:'海岸法'},
+  {n:38,name:'津波防災地域づくり法'},{n:39,name:'砂防法'},{n:40,name:'地すべり等防止法'},
+  {n:41,name:'急傾斜地法'},{n:42,name:'土砂災害防止対策推進法'},{n:43,name:'森林法'},
+  {n:44,name:'森林経営管理法'},{n:45,name:'道路法'},{n:46,name:'踏切道改良促進法'},
+  {n:47,name:'全国新幹線鉄道整備法'},{n:48,name:'土地収用法'},{n:49,name:'文化財保護法'},
+  {n:50,name:'航空法'},{n:51,name:'国土利用計画法'},{n:52,name:'核原料物質規制法'},
+  {n:53,name:'廃棄物処理法'},{n:54,name:'土壌汚染対策法'},{n:55,name:'都市再生特別措置法'},
+  {n:56,name:'地域再生法'},{n:57,name:'バリアフリー法'},{n:58,name:'災害対策基本法'},
+  {n:59,name:'東日本大震災復興特別区域法'},{n:60,name:'大規模災害復興法'},
+  {n:61,name:'重要土地等調査法'}
+];
+
+const SPECIAL_USE_DISTRICTS = [
+  '特別工業地区','文教地区','小売店舗地区','事務所地区',
+  '娯楽・レクリエーション地区','観光地区','特別業務地区','厚生地区',
+  '中高層階住居専用地区','商業専用地区','研究開発地区'
+];
+
+const BLOCK_DEFS = [
+  {key:'A1', label:'土地'},
+  {key:'A2', label:'建物'},
+  {key:'A3', label:'区分所有'},
+  {key:'R1', label:'登記記録'},
+  {key:'B', label:'売主・占有'},
+  {key:'C1', label:'都市計画法'},
+  {key:'C2', label:'建築基準法'},
+  {key:'C3', label:'道路'},
+  {key:'C4', label:'建築制限'},
+  {key:'L', label:'法令制限'},
+  {key:'LR', label:'区画整理'},
+  {key:'PR', label:'私道負担'},
+  {key:'UL_WATER', label:'飲用水'},
+  {key:'UL_ELECTRIC', label:'電気'},
+  {key:'UL_GAS', label:'ガス'},
+  {key:'UL_DRAIN', label:'排水'},
+  {key:'NA', label:'自治会'},
+  {key:'BS', label:'建物状況調査'},
+  {key:'DC', label:'書類・耐震'},
+  {key:'DI', label:'災害関連'},
+  {key:'AS', label:'石綿・性能・建確'},
+  {key:'T1', label:'売買代金'},
+  {key:'T2', label:'解除・違約'},
+  {key:'T3', label:'保全・ローン'},
+  {key:'T4', label:'担保・割賦'},
+  {key:'SP', label:'特約・備考'},
+  // 設備表
+  {key:'EQ1', label:'主要設備'},
+  {key:'EQ2', label:'その他設備'},
+  {key:'EQ3', label:'特定保守製品'},
+  // 物件状況報告書
+  {key:'PS1', label:'物件状況'},
+  {key:'PS2', label:'境界・配管'},
+  {key:'PS3', label:'周辺環境'},
+  {key:'PS4', label:'資料等'},
+  // マンション追加
+  {key:'PS5', label:'管理費等変更予定'}
+];
+
+function blocksToVisibility(keys){
+  const set=new Set(keys);
+  return BLOCK_DEFS.reduce((acc,b)=>{acc[b.key]=set.has(b.key);return acc;},{});
+}
+
+const REPORT_PRESETS = {
+  '役所調査メモ': blocksToVisibility([
+    'A1','A2','A3','R1','B','C1','C2','C3','C4','L','LR','PR',
+    'UL_WATER','UL_ELECTRIC','UL_GAS','UL_DRAIN','NA',
+    'BS','DC','DI','AS','T1','T2','T3','T4','SP'
+  ]),
+  '設備表': blocksToVisibility([
+    'A1','A2','A3','EQ1','EQ2','EQ3','SP'
+  ]),
+  '物件状況報告書': blocksToVisibility([
+    'A1','A2','A3','PS1','PS2','PS3','PS4','PS5','SP'
+  ]),
+  '全項目': blocksToVisibility(BLOCK_DEFS.map(b=>b.key))
+};
+
+function defaultSectionVisibility(reportType='役所調査メモ'){
+  const preset=REPORT_PRESETS[reportType]||REPORT_PRESETS['役所調査メモ'];
+  return {...preset};
+}
+
+function applyReportPresetToProperty(p,reportType){
+  p.reportType=reportType||'役所調査メモ';
+  p.sectionVisibility=defaultSectionVisibility(p.reportType);
+}
+
+function isBlockVisible(p,key){
+  return !p.sectionVisibility || p.sectionVisibility[key]!==false;
+}
+
+function emp(){
+  return {
+    propertyName:'', propertyType:'土地建物',
+    reportType:'役所調査メモ', sectionVisibility:defaultSectionVisibility('役所調査メモ'),
+    // A. 土地
+    lands: [{address:'',number:'',category:'宅地',area:'',share:'1/1'}],
+    landAreaTotal:'', landAreaType:'公簿', surveyType:'', surveyMaker:'', surveyDelivery:'',
+    rightType:'所有権', leaseType:'', leaseArea:'',
+    // A. 建物
+    buildingAddress:'', buildingLocation:'', buildingHouseNo:'',
+    buildingType:'居宅', buildingStructure:'',
+    buildingFloor1:'', buildingFloor2:'', buildingFloor3:'', buildingFloorB1:'',
+    buildingTotalArea:'', buildingDate:'', buildingDateType:'新築',
+    buildingExtensionDate:'', buildingNote:'',
+    // A. 区分所有
+    condoBuildingName:'', condoLocation:'', condoStructure:'', condoTotalArea:'',
+    condoUnitNo:'', condoUnitType:'居宅', condoUnitStructure:'',
+    condoUnitFloor:'', condoUnitAreaWall:'', condoUnitAreaReg:'',
+    condoUnitDate:'', condoAttachedBuilding:'',
+    // 登記
+    regLandDate:'', regLandOwnerAddress:'', regLandOwnerName:'',
+    regLandOwnership:'', regLandOtherRights:'',
+    regBuildingDate:'', regBuildingOwnerAddress:'', regBuildingOwnerName:'',
+    regBuildingOwnership:'', regBuildingOtherRights:'',
+    // 売主
+    sellerSameAsReg:'同じ', sellerAddress:'', sellerName:'',
+    occupationThirdParty:'無', occupantAddress:'', occupantRight:'',
+    // 都市計画法
+    urbanPlanArea:'都市計画区域', areaClassification:'市街化区域',
+    adjustmentAreaDev:'非該当',
+    urbanFacilityRoad:'無', urbanFacilityRoadName:'', urbanFacilityRoadWidth:'',
+    urbanFacilityOther:'無', urbanFacilityOtherName:'',
+    urbanDevProject:'無', urbanPlanNote:'',
+    // 建築基準法
+    useDistrict:'', specialUseDistrict:'指定無', specialUseDistrictTypes:[],
+    fireDistrict:'',
+    heightDistrict:'', heightDistrictType:'',
+    heightUseDistrict:'無', specificBlock:'無',
+    scenicDistrict:'無', windDistrict:'無', disasterDangerArea:'無',
+    districtPlan:'無', districtPlanName:'',
+    specialFAR:'無', specificUseLimitArea:'無',
+    highRiseResidential:'無', parkingDevelopment:'無',
+    urbanRenewalSpecial:'無', specificDisasterBlock:'無',
+    otherDistrictName:'',
+    buildingCoverage:'', designatedFAR:'',
+    roadWidth:'', roadFARMultiplier:'', roadFAR:'',
+    // 道路
+    roads:[{pubpriv:'公道',roadClassNo:'',direction:'',width:'',frontage:'',roadPosDesigDate:'',roadPosDesigNo:''}],
+    setback:'無', setbackNote:'', roadConditionRestriction:'無',
+    // 建築制限
+    privateRoadChangeRestriction:'',
+    facadeLine:'無',
+    siteAreaLimit:'無', siteAreaMin:'',
+    exteriorWallSetback:'無', exteriorWallSetbackDistance:'',
+    absoluteHeightLimit:'無', absoluteHeightLimitValue:'',
+    slopeRoad:'有', slopeAdjacent:'有', slopeNorth:'無',
+    shadowRegulation:'無', shadowRegulationType:'', shadowRegulationMeasureHeight:'',
+    shadowRegulationHours1:'', shadowRegulationHours2:'',
+    buildingAgreement:'無', buildingAgreementDetail:'',
+    localOrdinance:'無', localOrdinanceDetail:'',
+    buildingStdNote:'',
+    // 法令
+    applicableLaws:[], lawDetails:{},
+    // 区画整理
+    landReadjustment:'無', landReadjustmentStatus:'',
+    landReadjustmentName:'', landReadjustmentType:'',
+    tentativeLandDesig:'', tentativeLandDesigDate:'', tentativeLandArea:'',
+    tentativeLandBlockNo:'', landExchangePublicDate:'', tentativeLandMap:'',
+    clearanceMoney:'', clearanceMoneyAmount:'', clearanceMoneyDest:'',
+    levyMoney:'', levyMoneyAmount:'', levyMoneyDest:'',
+    readjustBuildingRestriction:'',
+    // 私道
+    privateRoadInProperty:'無', privateRoadInArea:'', privateRoadInBurden:'', privateRoadInBurdenAmount:'',
+    privateRoadOutProperty:'無', privateRoadOutOwner:'', privateRoadOutCondition:'',
+    privateRoadNote:'',
+    // ライフライン
+    waterType:'公営水道', waterFrontPipe:'有', waterFrontPipeSize:'',
+    waterInternalPipe:'有', waterInternalPipeSize:'',
+    waterPrivatePipe:'無', waterFuture:'無', waterFutureDate:'', waterFutureCost:'',
+    waterInquiryDesk:'', waterInquiryContact:'', waterNote:'',
+    electricity:'', electricFuture:'無', electricFutureDate:'', electricFutureCost:'',
+    electricInquiryDesk:'', electricInquiryContact:'',
+    electricPoleOnSite:'無', electricPoleContact:'',
+    gasType:'都市ガス', gasFrontPipe:'有', gasFrontPipeSize:'',
+    gasInternalPipe:'有', gasInternalPipeSize:'', gasPropaneOwnership:'',
+    gasFuture:'無', gasFutureDate:'', gasFutureCost:'',
+    gasInquiryDesk:'', gasInquiryContact:'', gasNote:'',
+    sewageType:'公共下水', sewageFrontPipe:'有', sewagePrivatePipe:'無',
+    sewageSepticExist:'', sewageSepticType:'',
+    sewageInquiryDesk:'', sewageInquiryContact:'',
+    sewageFuture:'無', sewageFutureDate:'', sewageFutureCost:'',
+    miscDrainType:'公共下水', miscDrainFrontPipe:'有', miscDrainPrivatePipe:'無',
+    miscDrainFuture:'無',
+    rainDrainType:'側溝等', rainDrainFuture:'無',
+    drainNote:'',
+    // 自治会
+    neighborhoodAssociation:'不明', neighborhoodAssociationName:'',
+    neighborhoodChairman:'', neighborhoodAddress:'',
+    neighborhoodContact:'', neighborhoodNote:'',
+    // 建物状況調査
+    buildingStatusSurveyApplicable:'該当', buildingStatusSurvey:'無',
+    buildingStatusSurveyNote:'',
+    // 書類・耐震
+    docConfirmAppNew:'無', docInspectionNew:'無',
+    docExtension:'非該当', docConfirmAppExt:'', docInspectionExt:'',
+    docStatusSurveyReport:'非該当', docStatusSurveyReportExist:'',
+    docPerformanceEvalExist:'非該当', docPerformanceEvalExistDoc:'',
+    docPeriodicReport:'非該当', docPeriodicReportExist:'',
+    preNewEarthquake:'非該当',
+    docPerformanceEvalEarthquake:'',
+    docEarthquakeDiagnosisExist:'', docEarthquakeNewStandard:'',
+    docDefectInsurance:'', docEarthquakeCert:'',
+    docOther:'', docNote:'',
+    // 災害
+    developedLandDisasterArea:'外',
+    landslideWarningArea:'外', landslideSpecialArea:'',
+    tsunamiWarningArea:'外', tsunamiSpecialArea:'', tsunamiNote:'',
+    floodHazardMap:'有', floodHazardDetail:'',
+    rainwaterHazardMap:'無', rainwaterHazardDetail:'',
+    stormSurgeHazardMap:'無', stormSurgeHazardDetail:'',
+    hazardMapNote:'',
+    // 石綿・性能・建確
+    asbestosRecord:'無', asbestosDetail:'',
+    performanceEval:'非該当', perfDesignEval:'', perfConstructionEval:'',
+    confirmCertExist:'', confirmCertNo:'', confirmCertDate:'',
+    inspectionCertExist:'', inspectionCertNo:'', inspectionCertDate:'',
+    confirmNote:'',
+    // 売買代金
+    salePrice:'', saleTax:'',
+    payments:[{purpose:'手付金',amount:'',note:''},{purpose:'固定資産税等清算金',amount:'',note:''}],
+    // 契約解除
+    cancelDestruction:'', cancelDefect:'', cancelDeposit:'', cancelDepositDate:'',
+    cancelBreach:'', cancelFinance:'', cancelFinanceDate:'',
+    cancelLease:'', cancelLeaseDate:'',
+    cancelAntiSocial:'', cancelOther:'', cancelNote:'',
+    penaltyType:'', penaltyRate:'',
+    penaltyAntiSocial:'', penaltyAntiSocialPunishment:'',
+    // 保全
+    depositProtectionApplicable:'', depositProtection:'', depositProtectionOrg:'',
+    paymentProtection:'', paymentProtectionOrg:'',
+    loans:[{bank:'',amount:'',mediation:'',approvalDate:'',rate:'',period:'',repayMethod:'',guarantee:'',fee:''}],
+    // 担保
+    warrantyMeasure:'', warrantyDetail:'',
+    installment:'無',
+    areaClearance:'無', areaClearanceBase:'', areaClearanceUnitPrice:'',
+    // 特約
+    specialConditions:'', acceptanceMatters:'', generalNote:'',
+
+    // ===== 設備表 =====
+    // 1.主要設備
+    eqHotWater:'', eqHotWaterType:[], eqHotWaterLocation:[], eqHotWaterStatus:'',
+    eqBalancedFlue:'', eqBalancedFlueStatus:'',
+    eqSolarWater:'', eqSolarWaterStatus:'',
+    eqSink:'', eqSinkStatus:'',
+    eqStove:'', eqStoveStatus:'',
+    eqRangeHood:'', eqRangeHoodStatus:'',
+    eqOven:'', eqOvenStatus:'',
+    eqWaterPurifier:'', eqWaterPurifierStatus:'',
+    eqDishwasher:'', eqDishwasherStatus:'',
+    eqShower:'', eqShowerStatus:'',
+    eqBathReheating:'', eqBathReheatingStatus:'',
+    eqBathTub:'', eqBathTubStatus:'',
+    eqBathDryer:'', eqBathDryerStatus:'',
+    eqWashstand:'', eqWashstandType:[], eqWashstandStatus:'',
+    eqToilet:'', eqToiletType:[], eqToiletStatus:'',
+    eqLaundryPan:'', eqLaundryPanLocation:[], eqLaundryPanStatus:'',
+    eqAC1:'', eqAC1Status:'',
+    eqAC2:'', eqAC2Status:'',
+    eqAC3:'', eqAC3Status:'',
+    eqCooler:'', eqCoolerStatus:'',
+    eqHeater:'', eqHeaterStatus:'',
+    eqFloorHeating:'', eqFloorHeatingStatus:'',
+    eqExhaust1:'', eqExhaust1Status:'',
+    eqExhaust2:'', eqExhaust2Status:'',
+    eqExhaust3:'', eqExhaust3Status:'',
+    eqVentilation:'', eqVentilationStatus:'',
+    eqIntercom:'', eqIntercomType:[], eqIntercomStatus:'',
+    eqDoorChime:'', eqDoorChimeStatus:'',
+    eqMainEquipNote:'',
+    // 2.その他設備
+    eqLighting:'', eqLightingScope:[],
+    eqOutdoorLight:'', eqOutdoorLightLocation:[],
+    eqCabinet:'', eqHangCabinet:'', eqHangCabinetCount:'', eqHangCabinetLocation:[],
+    eqUnderfloorStorage:'', eqUnderfloorStorageLocation:[],
+    eqShoeBox:'',
+    eqScreen:'', eqScreenCount:'',
+    eqShutter:'',
+    eqDoor:'', eqFusuma:'', eqShoji:'', eqTatami:'',
+    eqTVAntenna:'', eqTVAntennaType:[], eqSatAntenna:'', eqSatAntennaType:[],
+    eqCurtainRail:'', eqCurtain:'',
+    eqClothesLine:'',
+    eqGarage:'', eqShed:'',
+    eqGardenTree:'', eqGardenTreeRemove:'',
+    eqFence:'', eqFenceRemove:'',
+    eqFireAlarm:'', eqFireAlarmLocation:[],
+    eqOtherEquipNote:'',
+    // 3.特定保守製品
+    eqSpecialProduct:'', eqSpecialProductType:'', eqSpecialProductLocation:'',
+
+    // ===== 物件状況報告書 =====
+    // 1.売買物件の状況
+    psRainLeak:'発見していない', psRainLeakPast:'', psRainLeakLocation:'', psRainLeakRepair:'', psRainLeakDate:'',
+    psRainLeakCurrent:'',
+    psTermite:'発見していない', psTermitePrevention:'', psTermitePreventionDate:'',
+    psTermitePast:'', psTermitePastLocation:'', psTermiteExterminate:'', psTermiteRepair:'', psTermiteRepairDate:'',
+    psTermiteCurrent:'',
+    psRot:'発見していない', psRotLocation:'', psRotStatus:'',
+    psPipeFault:'発見していない', psPipeLocation:'', psPipeStatus:'',
+    psTilt:'発見していない', psTiltLocation:'', psTiltStatus:'',
+    psRenovation:'無', psRenovationDate:'', psRenovationLocation:'', psRenovationBuilder:'',
+    psFire:'無', psFireDate:'', psFireLocation:'', psFireStatus:'',
+    // ⑧境界・越境
+    psBoundaryAgreement:'無', psBoundaryDispute:'無',
+    psBoundaryMarker:'全部有り', psBoundaryNote:'',
+    psEncroachment:'無', psEncroachmentDetail:'', psEncroachmentInherit:'',
+    // ⑨配管
+    psPipeThirdParty:'無', psPipeThirdPartyType:'',
+    psPipeThirdPartyBuried:'無', psPipeThirdPartyBuriedType:'',
+    psPipeNote:'',
+    // ⑩地盤沈下
+    psGroundSink:'発見していない', psGroundSinkStatus:'',
+    // ⑪敷地内残存物
+    psRemains:'無', psRemainsType:'', psRemainsLocation:'',
+    // ⑫土壌汚染
+    psSoilContamination:'無', psSoilContaminationDetail:'',
+    // ⑬浸水被害
+    psFloodDamage:'無', psFloodDate:'', psFloodDegree:'',
+    // ⑭〜⑳ 周辺環境
+    psNeighborPlan:'知らない', psNeighborPlanDetail:'',
+    psNoise:'無', psNoiseStatus:'',
+    psRadioInterference:'無', psRadioDegree:'',
+    psEnvFacility:'知らない', psEnvFacilityStatus:'',
+    psNeighborAgreement:'',
+    psIncident:'知らない', psIncidentDetail:'',
+    psOtherStatus:'',
+    // 漏水（マンション用）
+    psWaterLeak:'無', psWaterLeakDate:'', psWaterLeakLocation:'',
+    // 資料等①〜⑩
+    psDocDesign:'無', psDocDesignHandover:'', psDocDesignName:'',
+    psDocDeveloper:'', psDocBuilder:'',
+    psDocRenovationHistory:'無', psDocRenovationHistoryHandover:'', psDocRenovationHistoryName:'',
+    psDocSurveyReport:'無',
+    psDocPerformanceEval:'無', psDocPerformanceEvalHandover:'',
+    psDocPeriodicReport:'無', psDocPeriodicReportHandover:'',
+    psDocAsbestos:'無', psDocAsbestosHandover:'',
+    psDocEarthquakeCurrent:'無',
+    psDocEarthquakeOther:'無', psDocEarthquakeOtherHandover:'',
+    psDocPreviousOwner:'無', psDocPreviousOwnerDetail:'',
+    psDocBroker:'',
+    psDocNote:'',
+    // 備考欄
+    psSepticCompany:'', psSepticTel:'',
+    psPropaneCompany:'', psPropaneTel:'',
+    psRemarkNote:'',
+    // マンション追加：管理費等変更
+    psCondoFeeChange:'無', psCondoFeeChangeDate:'',
+    psCondoAssocFee:'無', psCondoAssocFeeAmount:'',
+    psCondoMajorRepair:'無', psCondoMajorRepairDate:'',
+    psCondoMajorRepairExtraFee:'無', psCondoMajorRepairExtraAmount:'',
+    psCondoMeetingNote:'',
+
+    // マンション管理
+    condoLandAreaMeasured:'', condoLandAreaReg:'', condoLandAreaConfirm:'',
+    condoLandRightType:'所有権', condoLandLeaseType:'', condoLandLeaseEnd:'', condoLandRent:'',
+    condoCommonAreaRule:'', condoCommonAreaLegal:'', condoCommonAreaBylaw:'',
+    condoCommonAreaShareBasis:'専有部分の床面積の割合',
+    condoUseRestriction:'', condoPetRestriction:'', condoFlooringRestriction:'',
+    condoMusicRestriction:'',
+    condoExclusiveUse:'', condoExclusiveUseTarget:'', condoReducedFee:'無',
+    condoRepairReserveFund:'', condoRepairReserveFundMonthly:'', condoRepairReserveFundArrears:'',
+    condoRepairReserveFundTotal:'', condoRepairReserveFundOrgArrears:'',
+    condoManagementFee:'', condoManagementFeeMonthly:'', condoManagementFeeArrears:'',
+    condoManagementFeeOrgArrears:'',
+    condoManagementOrgName:'', condoManagementType:'', condoManagementCompany:'',
+    condoManagementCompanyAddress:'', condoManagementCompanyPhone:'', condoManagementCompanyRegNo:'',
+    condoMaintenanceRecord:'', condoManagementNote:'',
+    unfinishedProperty:'非該当',
+  };
+}
+
+function normalizeProperty(p={}){
+  const base=emp();
+  const merged={...base,...p};
+  merged.lands=Array.isArray(p.lands)&&p.lands.length?p.lands:base.lands;
+  merged.roads=Array.isArray(p.roads)&&p.roads.length?p.roads:base.roads;
+  merged.payments=Array.isArray(p.payments)&&p.payments.length?p.payments:base.payments;
+  merged.loans=Array.isArray(p.loans)&&p.loans.length?p.loans:base.loans;
+  merged.applicableLaws=Array.isArray(p.applicableLaws)?p.applicableLaws:[];
+  merged.lawDetails=p.lawDetails&&typeof p.lawDetails==='object'&&!Array.isArray(p.lawDetails)?{...p.lawDetails}:{};
+  merged.specialUseDistrictTypes=Array.isArray(p.specialUseDistrictTypes)?p.specialUseDistrictTypes:[];
+  // チェックボックス配列フィールドの正規化
+  const arrFields=['eqHotWaterType','eqHotWaterLocation','eqWashstandType','eqToiletType',
+    'eqLaundryPanLocation','eqIntercomType','eqLightingScope','eqOutdoorLightLocation',
+    'eqHangCabinetLocation','eqUnderfloorStorageLocation','eqTVAntennaType','eqSatAntennaType',
+    'eqFireAlarmLocation'];
+  arrFields.forEach(f=>{
+    if(!Array.isArray(merged[f])){
+      merged[f]=typeof merged[f]==='string'&&merged[f]?merged[f].split(','):[];
+    }
+  });
+  merged.sectionVisibility={
+    ...defaultSectionVisibility(merged.reportType),
+    ...(p.sectionVisibility&&typeof p.sectionVisibility==='object' ? p.sectionVisibility : {})
+  };
+  return merged;
+}
+
+let P=[emp()],CI=0;
+
+// ===== Components =====
+function sec(id,title,content){return `<div class="section" id="sec-${id}"><div class="section-header" onclick="togSec('${id}')"><h2>${title}</h2><span class="toggle">▼</span></div><div class="section-body">${content}</div></div>`;}
+function fi(n,l,v){return `<div class="fi"><label>${l}</label><input data-f="${n}" value="${H(v||'')}"></div>`;}
+function sel(n,l,o,v){return `<div class="fi"><label>${l}</label><select data-f="${n}">${opts(o,v)}</select></div>`;}
+function ta(n,l,v){return `<div class="fi fw"><label>${l}</label><textarea data-f="${n}">${H(v||'')}</textarea></div>`;}
+function opts(arr,v){return arr.map(o=>`<option value="${o}"${v===o?' selected':''}>${o||'（未選択）'}</option>`).join('');}
+function fiR(i,f,l,v){return `<div class="fi"><label>${l}</label><input data-ri="${i}" data-rf="${f}" value="${H(v||'')}"></div>`;}
+function selR(i,f,l,o,v){return `<div class="fi"><label>${l}</label><select data-ri="${i}" data-rf="${f}">${opts(o,v)}</select></div>`;}
+function fiP(i,f,l,v){return `<div class="fi"><label>${l}</label><input data-pi="${i}" data-pf="${f}" value="${H(v||'')}"></div>`;}
+function fiL(i,f,l,v){return `<div class="fi"><label>${l}</label><input data-li="${i}" data-lf="${f}" value="${H(v||'')}"></div>`;}
+function selL(i,f,l,o,v){return `<div class="fi"><label>${l}</label><select data-li="${i}" data-lf="${f}">${opts(o,v)}</select></div>`;}
+// チェックボックスグリッド（複数選択）
+function chk(field,label,choices,d){
+  const vals=Array.isArray(d[field])?d[field]:[];
+  return `<div class="fi fw"><label>${label}</label><div class="chk-grid">${choices.map(c=>`<label><input type="checkbox" data-chk="${field}" value="${c}" ${vals.includes(c)?'checked':''}>${c}</label>`).join('')}</div></div>`;
+}
+// 設備表用: 有/無/撤去 + 故障有無
+function eqRow(field,label,d){
+  return `<div class="fi"><label>${label}</label><select data-f="${field}">${opts(['','有','無','撤去'],d[field]||'')}</select></div>
+  ${d[field]==='有'?`<div class="fi"><label>${label} 故障</label><select data-f="${field}Status">${opts(['','無','有'],d[field+'Status']||'')}</select></div>`:``}`;
+}
+function eqRowSimple(field,label,d){
+  return `<div class="fi"><label>${label}</label><select data-f="${field}">${opts(['','有','無','撤去'],d[field]||'')}</select></div>`;
+}
+
+// ===== Render =====
+function render(){
+  const d=P[CI];
+  const sm=(key,id,title,content)=>isBlockVisible(d,key)?sec(id,title,content):'';
+  const lawDetails=d.lawDetails||{};
+  const lawNoteTargets=LAWS.filter(l=>(d.applicableLaws||[]).includes(l.n)||lawDetails[l.n]||lawDetails[String(l.n)]);
+  const showUL=['UL_WATER','UL_ELECTRIC','UL_GAS','UL_DRAIN'].some(key=>isBlockVisible(d,key));
+  const fc=document.getElementById('fc');
+  fc.innerHTML=`
+  <details class="import-area"><summary>JSONインポート</summary>
+    <textarea id="importJson" placeholder="JSONを貼り付け..."></textarea>
+    <button onclick="importJSON()">インポート</button>
+  </details>
+
+  ${sec('CFG','表示設定',`
+    <div class="fg">
+      ${sel('reportType','入力モード',['役所調査メモ','設備表','物件状況報告書','全項目'],d.reportType)}
+    </div>
+    <div class="sub"><div class="sub-t">表示ブロック</div>
+      <div class="chk-grid">${BLOCK_DEFS.map(b=>`<label><input type="checkbox" data-block="${b.key}" ${isBlockVisible(d,b.key)?'checked':''}>${b.label}</label>`).join('')}</div>
+    </div>
+  `)}
+
+  ${sm('A1','A1','土地',`
+    <div class="fg">
+      ${fi('propertyName','物件名称（管理用）',d.propertyName)}
+      ${sel('propertyType','物件種別',['土地建物','土地','建物','区分所有建物（マンション）'],d.propertyType)}
+    </div>
+    <div class="sub"><div class="sub-t">土地（複数筆）</div>
+    <div id="landEntries">${d.lands.map((l,i)=>`<div class="entry">${d.lands.length>1?`<button class="rm-btn" onclick="rmLand(${i})">✕</button>`:''}<div class="fg">
+      ${fi(`land_${i}_address`,'所在',l.address)} ${fi(`land_${i}_number`,'地番',l.number)}
+      ${sel(`land_${i}_category`,'地目',['宅地','田','畑','山林','雑種地','原野','公衆用道路','その他'],l.category)}
+      ${fi(`land_${i}_area`,'地積（㎡）',l.area)} ${fi(`land_${i}_share`,'持分',l.share)}
+    </div></div>`).join('')}</div>
+    <button class="add-btn" onclick="addLand()">＋ 筆を追加</button>
+    <div class="fg" style="margin-top:8px">
+      ${fi('landAreaTotal','面積合計（㎡）',d.landAreaTotal)}
+      ${sel('landAreaType','売買対象面積',['公簿','実測'],d.landAreaType)}
+      ${sel('surveyType','測量図',['','測量図','確定測量図'],d.surveyType)}
+      ${fi('surveyMaker','作製者',d.surveyMaker)}
+      ${sel('rightType','権利種類',['所有権','借地権（地上権）','借地権（賃借権）'],d.rightType)}
+    </div>
+    ${ta('buildingNote','土地備考',d.buildingNote)}
+  `)}
+
+  ${sm('A2','A2','建物',`
+    <div class="fg">
+      ${fi('buildingAddress','住居表示',d.buildingAddress)}
+      ${fi('buildingLocation','所在',d.buildingLocation)}
+      ${fi('buildingHouseNo','家屋番号',d.buildingHouseNo)}
+      ${sel('buildingType','種類',['居宅','共同住宅','店舗','事務所','倉庫','工場','車庫','その他'],d.buildingType)}
+      ${fi('buildingStructure','構造',d.buildingStructure)}
+      ${fi('buildingFloor1','1階（㎡）',d.buildingFloor1)}
+      ${fi('buildingFloor2','2階（㎡）',d.buildingFloor2)}
+      ${fi('buildingFloor3','3階（㎡）',d.buildingFloor3)}
+      ${fi('buildingFloorB1','地下1階（㎡）',d.buildingFloorB1)}
+      ${fi('buildingTotalArea','合計（㎡）',d.buildingTotalArea)}
+      ${fi('buildingDate','建築時期',d.buildingDate)}
+      ${sel('buildingDateType','新築/増改築',['新築','増築','改築'],d.buildingDateType)}
+      ${fi('buildingExtensionDate','増改築年月日',d.buildingExtensionDate)}
+    </div>
+  `)}
+
+  ${sm('A3','A3','区分所有建物',`
+    <div class="sub"><div class="sub-t">一棟の建物</div><div class="fg">
+      ${fi('condoBuildingName','名称',d.condoBuildingName)}
+      ${fi('condoLocation','所在',d.condoLocation)}
+      ${fi('condoStructure','構造',d.condoStructure)}
+      ${fi('condoTotalArea','延床面積（㎡）',d.condoTotalArea)}
+    </div></div>
+    <div class="sub"><div class="sub-t">専有部分</div><div class="fg">
+      ${fi('condoUnitNo','家屋番号',d.condoUnitNo)}
+      ${fi('condoUnitType','種類',d.condoUnitType)}
+      ${fi('condoUnitStructure','構造',d.condoUnitStructure)}
+      ${fi('condoUnitFloor','階',d.condoUnitFloor)}
+      ${fi('condoUnitAreaWall','壁芯（㎡）',d.condoUnitAreaWall)}
+      ${fi('condoUnitAreaReg','登記簿（㎡）',d.condoUnitAreaReg)}
+      ${fi('condoUnitDate','建築時期',d.condoUnitDate)}
+    </div></div>
+  `)}
+
+  ${sm('R1','R1','登記記録',`
+    <div class="sub"><div class="sub-t">土地</div><div class="fg">
+      ${fi('regLandDate','登記日付',d.regLandDate)}
+      ${fi('regLandOwnerAddress','所有者住所',d.regLandOwnerAddress)}
+      ${fi('regLandOwnerName','所有者氏名',d.regLandOwnerName)}
+      ${sel('regLandOwnership','所有権にかかる権利',['有','無'],d.regLandOwnership)}
+      ${sel('regLandOtherRights','所有権以外の権利',['有','無'],d.regLandOtherRights)}
+    </div></div>
+    <div class="sub"><div class="sub-t">建物</div><div class="fg">
+      ${fi('regBuildingDate','登記日付',d.regBuildingDate)}
+      ${fi('regBuildingOwnerAddress','所有者住所',d.regBuildingOwnerAddress)}
+      ${fi('regBuildingOwnerName','所有者氏名',d.regBuildingOwnerName)}
+      ${sel('regBuildingOwnership','所有権にかかる権利',['有','無'],d.regBuildingOwnership)}
+      ${sel('regBuildingOtherRights','所有権以外の権利',['有','無'],d.regBuildingOtherRights)}
+    </div></div>
+  `)}
+
+  ${sm('B','B','売主・占有',`
+    <div class="fg">
+      ${sel('sellerSameAsReg','登記簿所有者と',['同じ','異なる'],d.sellerSameAsReg)}
+      ${fi('sellerAddress','売主住所',d.sellerAddress)}
+      ${fi('sellerName','売主氏名',d.sellerName)}
+    </div>
+    <div class="sub"><div class="sub-t">占有</div><div class="fg">
+      ${sel('occupationThirdParty','第三者占有',['無','有'],d.occupationThirdParty)}
+      ${fi('occupantAddress','占有者住所・氏名',d.occupantAddress)}
+      ${fi('occupantRight','権利',d.occupantRight)}
+    </div></div>
+  `)}
+
+  ${sm('C1','C1','都市計画法',`
+    <div class="fg">
+      ${sel('urbanPlanArea','都市計画区域',['都市計画区域','都市計画区域外','準都市計画区域'],d.urbanPlanArea)}
+      ${sel('areaClassification','区域区分',['市街化区域','市街化調整区域','区域区分なし'],d.areaClassification)}
+      ${sel('adjustmentAreaDev','調整区域の開発制限',['非該当','該当'],d.adjustmentAreaDev)}
+    </div>
+    <div class="sub"><div class="sub-t">都市計画施設</div><div class="fg">
+      ${sel('urbanFacilityRoad','都市計画道路',['無','有（計画決定）','有（事業決定）'],d.urbanFacilityRoad)}
+      ${fi('urbanFacilityRoadName','名称',d.urbanFacilityRoadName)}
+      ${fi('urbanFacilityRoadWidth','計画幅員（m）',d.urbanFacilityRoadWidth)}
+      ${sel('urbanFacilityOther','その他施設',['無','有'],d.urbanFacilityOther)}
+      ${fi('urbanFacilityOtherName','施設名',d.urbanFacilityOtherName)}
+      ${sel('urbanDevProject','市街地開発事業',['無','有'],d.urbanDevProject)}
+    </div></div>
+    ${ta('urbanPlanNote','都市計画法備考',d.urbanPlanNote)}
+  `)}
+
+  ${sm('C2','C2','建築基準法',`
+    <div class="fg">
+      ${sel('useDistrict','用途地域',['第1種低層住居専用','第2種低層住居専用','第1種中高層住居専用','第2種中高層住居専用','第1種住居','第2種住居','準住居','田園住居','近隣商業','商業','準工業','工業','工業専用','指定なし'],d.useDistrict)}
+      ${sel('specialUseDistrict','特別用途地区',['指定無','指定有'],d.specialUseDistrict)}
+    </div>
+    ${d.specialUseDistrict==='指定有'?`<div class="chk-grid">${SPECIAL_USE_DISTRICTS.map(s=>`<label><input type="checkbox" data-sud="${s}" ${(d.specialUseDistrictTypes||[]).includes(s)?'checked':''}>${s}</label>`).join('')}</div>`:''}
+    <div class="fg">
+      ${sel('fireDistrict','防火地域',['防火地域','準防火地域','指定なし'],d.fireDistrict)}
+    </div>
+    <div class="sub"><div class="sub-t">その他地域・地区</div><div class="fg">
+      ${sel('heightDistrict','高度地区',['指定無','指定有'],d.heightDistrict)}
+      ${fi('heightDistrictType','種類',d.heightDistrictType)}
+      ${sel('heightUseDistrict','高度利用地区',['無','有'],d.heightUseDistrict)}
+      ${sel('specificBlock','特定街区',['無','有'],d.specificBlock)}
+      ${sel('scenicDistrict','景観地区',['無','有'],d.scenicDistrict)}
+      ${sel('windDistrict','風致地区',['無','有'],d.windDistrict)}
+      ${sel('disasterDangerArea','災害危険区域',['無','有'],d.disasterDangerArea)}
+      ${sel('districtPlan','地区計画',['無','有'],d.districtPlan)}
+      ${fi('districtPlanName','地区計画名称',d.districtPlanName)}
+      ${sel('specificUseLimitArea','特定用途制限地域',['無','有'],d.specificUseLimitArea)}
+      ${fi('otherDistrictName','その他',d.otherDistrictName)}
+    </div></div>
+    <div class="sub"><div class="sub-t">建蔽率・容積率</div><div class="fg">
+      ${fi('buildingCoverage','建蔽率（%）',d.buildingCoverage)}
+      ${fi('designatedFAR','指定容積率（%）',d.designatedFAR)}
+      ${fi('roadWidth','前面道路幅員（m）',d.roadWidth)}
+      ${fi('roadFARMultiplier','乗数（/10）',d.roadFARMultiplier)}
+      ${fi('roadFAR','道路容積率（%）',d.roadFAR)}
+    </div></div>
+  `)}
+
+  ${sm('C3','C3','道路（接道状況）',`
+    <div id="roadEntries">${d.roads.map((r,i)=>`<div class="entry">${d.roads.length>1?`<button class="rm-btn" onclick="rmRoad(${i})">✕</button>`:''}<div class="fg">
+      ${selR(i,'pubpriv','公道/私道',['公道','私道'],r.pubpriv)}
+      ${selR(i,'roadClassNo','種類',['','1号','2号','3号','4号','5号','6号','7号'],r.roadClassNo)}
+      ${fiR(i,'direction','方向',r.direction)}
+      ${fiR(i,'width','幅員（m）',r.width)}
+      ${fiR(i,'frontage','接道（m）',r.frontage)}
+      ${fiR(i,'roadPosDesigDate','位置指定日',r.roadPosDesigDate)}
+      ${fiR(i,'roadPosDesigNo','指定番号',r.roadPosDesigNo)}
+    </div></div>`).join('')}</div>
+    <button class="add-btn" onclick="addRoad()">＋ 道路を追加</button>
+    <div class="fg" style="margin-top:8px">
+      ${sel('setback','セットバック',['無','有'],d.setback)}
+      ${fi('setbackNote','セットバック備考',d.setbackNote)}
+      ${sel('roadConditionRestriction','条例制限',['無','有'],d.roadConditionRestriction)}
+      ${sel('privateRoadChangeRestriction','私道変更廃止制限',['有','無','公道につき非該当'],d.privateRoadChangeRestriction)}
+    </div>
+  `)}
+
+  ${sm('C4','C4','建築制限',`
+    <div class="fg">
+      ${sel('facadeLine','壁面線',['無','有'],d.facadeLine)}
+      ${sel('siteAreaLimit','敷地面積制限',['無','有'],d.siteAreaLimit)}
+      ${fi('siteAreaMin','最低（㎡）',d.siteAreaMin)}
+      ${sel('exteriorWallSetback','外壁後退',['無','有'],d.exteriorWallSetback)}
+      ${fi('exteriorWallSetbackDistance','距離（m）',d.exteriorWallSetbackDistance)}
+      ${sel('absoluteHeightLimit','絶対高さ制限',['無','有'],d.absoluteHeightLimit)}
+      ${fi('absoluteHeightLimitValue','高さ（m）',d.absoluteHeightLimitValue)}
+    </div>
+    <div class="sub"><div class="sub-t">斜線制限</div><div class="fg">
+      ${sel('slopeRoad','道路斜線',['有','無'],d.slopeRoad)}
+      ${sel('slopeAdjacent','隣地斜線',['有','無'],d.slopeAdjacent)}
+      ${sel('slopeNorth','北側斜線',['無','有'],d.slopeNorth)}
+    </div></div>
+    <div class="sub"><div class="sub-t">日影規制</div><div class="fg">
+      ${sel('shadowRegulation','日影規制',['無','有'],d.shadowRegulation)}
+      ${fi('shadowRegulationType','種別',d.shadowRegulationType)}
+      ${fi('shadowRegulationMeasureHeight','測定高さ（m）',d.shadowRegulationMeasureHeight)}
+      ${fi('shadowRegulationHours1','規制値1',d.shadowRegulationHours1)}
+      ${fi('shadowRegulationHours2','規制値2',d.shadowRegulationHours2)}
+    </div></div>
+    <div class="fg">
+      ${sel('buildingAgreement','建築協定',['無','有'],d.buildingAgreement)}
+      ${fi('buildingAgreementDetail','内容',d.buildingAgreementDetail)}
+      ${sel('localOrdinance','条例制限',['無','有'],d.localOrdinance)}
+      ${fi('localOrdinanceDetail','内容',d.localOrdinanceDetail)}
+    </div>
+    ${ta('buildingStdNote','建築基準法備考',d.buildingStdNote)}
+  `)}
+
+  ${sm('L','L','法令制限（全61法令）',`
+    <div class="chk-grid">${LAWS.map(l=>`<label><input type="checkbox" data-law="${l.n}" ${(d.applicableLaws||[]).includes(l.n)?'checked':''}>${l.n}.${l.name}</label>`).join('')}</div>
+    ${lawNoteTargets.length?`<div class="sub"><div class="sub-t">チェック法令のメモ</div>
+      ${lawNoteTargets.map(l=>`<div class="fi fw"><label>${l.n}.${l.name}</label><textarea data-law-note="${l.n}">${H(lawDetails[l.n]||lawDetails[String(l.n)]||'')}</textarea></div>`).join('')}
+    </div>`:''}
+  `)}
+
+  ${sm('LR','LR','土地区画整理',`
+    <div class="fg">
+      ${sel('landReadjustment','土地区画整理',['無','有'],d.landReadjustment)}
+      ${sel('landReadjustmentStatus','状況',['','計画有','施行中'],d.landReadjustmentStatus)}
+      ${sel('landReadjustmentType','種別',['','仮換地','換地','保留地'],d.landReadjustmentType)}
+      ${fi('landReadjustmentName','事業名称',d.landReadjustmentName)}
+    </div>
+    ${d.landReadjustment==='有'?`<div class="fg">
+      ${fi('tentativeLandDesigDate','仮換地指定日',d.tentativeLandDesigDate)}
+      ${fi('tentativeLandArea','面積（㎡）',d.tentativeLandArea)}
+      ${fi('tentativeLandBlockNo','街区番号等',d.tentativeLandBlockNo)}
+      ${fi('landExchangePublicDate','換地処分公告日',d.landExchangePublicDate)}
+      ${sel('clearanceMoney','清算金',['','未定','無','有'],d.clearanceMoney)}
+      ${fi('clearanceMoneyAmount','金額',d.clearanceMoneyAmount)}
+      ${sel('levyMoney','賦課金',['','未定','無','有'],d.levyMoney)}
+      ${fi('levyMoneyAmount','金額',d.levyMoneyAmount)}
+    </div>`:''}
+  `)}
+
+  ${sm('PR','PR','私道負担',`
+    <div class="sub"><div class="sub-t">対象不動産に含まれる私道</div><div class="fg">
+      ${sel('privateRoadInProperty','有無',['無','有'],d.privateRoadInProperty)}
+      ${fi('privateRoadInArea','面積（㎡）',d.privateRoadInArea)}
+      ${sel('privateRoadInBurden','負担金',['無','有'],d.privateRoadInBurden)}
+      ${fi('privateRoadInBurdenAmount','金額（円）',d.privateRoadInBurdenAmount)}
+    </div></div>
+    <div class="sub"><div class="sub-t">含まれない私道</div><div class="fg">
+      ${sel('privateRoadOutProperty','有無',['無','有'],d.privateRoadOutProperty)}
+      ${fi('privateRoadOutOwner','所有者',d.privateRoadOutOwner)}
+    </div>
+    ${ta('privateRoadOutCondition','利用条件',d.privateRoadOutCondition)}</div>
+    ${ta('privateRoadNote','私道備考',d.privateRoadNote)}
+  `)}
+
+  ${showUL?sec('UL','ライフライン',`
+    ${isBlockVisible(d,'UL_WATER')?`<div class="sub"><div class="sub-t">飲用水</div><div class="fg">
+      ${sel('waterType','方式',['公営水道','私営水道','井戸','無し'],d.waterType)}
+      ${sel('waterFrontPipe','前面配管',['有','無'],d.waterFrontPipe)}
+      ${fi('waterFrontPipeSize','口径（mm）',d.waterFrontPipeSize)}
+      ${sel('waterInternalPipe','引込管',['有','無'],d.waterInternalPipe)}
+      ${fi('waterInternalPipeSize','口径（mm）',d.waterInternalPipeSize)}
+      ${sel('waterPrivatePipe','私設管',['無','有'],d.waterPrivatePipe)}
+      ${fi('waterInquiryDesk','照会先',d.waterInquiryDesk)}
+      ${fi('waterInquiryContact','連絡先',d.waterInquiryContact)}
+    </div>${ta('waterNote','飲用水備考',d.waterNote)}</div>`:''}
+    ${isBlockVisible(d,'UL_ELECTRIC')?`<div class="sub"><div class="sub-t">電気</div><div class="fg">
+      ${fi('electricity','電力会社',d.electricity)}
+      ${fi('electricInquiryDesk','照会先',d.electricInquiryDesk)}
+      ${fi('electricInquiryContact','連絡先',d.electricInquiryContact)}
+      ${sel('electricPoleOnSite','敷地内電柱',['無','有'],d.electricPoleOnSite)}
+      ${d.electricPoleOnSite==='有'?fi('electricPoleContact','電柱連絡先',d.electricPoleContact):''}
+    </div></div>`:''}
+    ${isBlockVisible(d,'UL_GAS')?`<div class="sub"><div class="sub-t">ガス</div><div class="fg">
+      ${sel('gasType','種別',['都市ガス','個別プロパン','集中プロパン','無し'],d.gasType)}
+      ${sel('gasFrontPipe','前面配管',['有','無'],d.gasFrontPipe)}
+      ${fi('gasFrontPipeSize','口径（mm）',d.gasFrontPipeSize)}
+      ${sel('gasInternalPipe','引込管',['有','無'],d.gasInternalPipe)}
+      ${fi('gasInternalPipeSize','口径（mm）',d.gasInternalPipeSize)}
+      ${fi('gasInquiryDesk','照会先',d.gasInquiryDesk)}
+      ${fi('gasInquiryContact','連絡先',d.gasInquiryContact)}
+    </div>${ta('gasNote','ガス備考',d.gasNote)}</div>`:''}
+    ${isBlockVisible(d,'UL_DRAIN')?`<div class="sub"><div class="sub-t">汚水</div><div class="fg">
+      ${sel('sewageType','方式',['公共下水','個別浄化槽','集中浄化槽','汲取式','無し'],d.sewageType)}
+      ${sel('sewageFrontPipe','前面配管',['有','無'],d.sewageFrontPipe)}
+      ${sel('sewagePrivatePipe','私設管',['無','有'],d.sewagePrivatePipe)}
+      ${sel('sewageSepticExist','浄化槽',['','既設','可','不可'],d.sewageSepticExist)}
+      ${sel('sewageSepticType','種別',['','単独処理','合併処理'],d.sewageSepticType)}
+      ${fi('sewageInquiryDesk','照会先',d.sewageInquiryDesk)}
+      ${fi('sewageInquiryContact','連絡先',d.sewageInquiryContact)}
+    </div></div>
+    <div class="sub"><div class="sub-t">雑排水</div><div class="fg">
+      ${sel('miscDrainType','方式',['公共下水','個別浄化槽','集中浄化槽','側溝等','浸透式','無し'],d.miscDrainType)}
+      ${sel('miscDrainFrontPipe','前面配管',['有','無'],d.miscDrainFrontPipe)}
+    </div></div>
+    <div class="sub"><div class="sub-t">雨水</div><div class="fg">
+      ${sel('rainDrainType','方式',['公共下水','側溝等','浸透','無し'],d.rainDrainType)}
+    </div></div>
+    ${ta('drainNote','排水備考',d.drainNote)}`:''}
+  `):''}
+
+  ${sm('NA','NA','自治会',`
+    <div class="fg">
+      ${sel('neighborhoodAssociation','自治会',['不明','有','無'],d.neighborhoodAssociation)}
+      ${fi('neighborhoodAssociationName','名称',d.neighborhoodAssociationName)}
+      ${fi('neighborhoodChairman','会長名',d.neighborhoodChairman)}
+      ${fi('neighborhoodContact','連絡先',d.neighborhoodContact)}
+    </div>
+    ${ta('neighborhoodNote','自治会備考',d.neighborhoodNote)}
+  `)}
+
+  ${sm('BS','BS','建物状況調査',`
+    <div class="fg">
+      ${sel('buildingStatusSurveyApplicable','既存住宅',['該当','非該当'],d.buildingStatusSurveyApplicable)}
+      ${sel('buildingStatusSurvey','調査実施',['無','有'],d.buildingStatusSurvey)}
+    </div>
+    ${ta('buildingStatusSurveyNote','備考',d.buildingStatusSurveyNote)}
+  `)}
+
+  ${sm('DC','DC','書類・耐震',`
+    <div class="fg">
+      ${sel('docConfirmAppNew','確認済証（新築）',['無','有'],d.docConfirmAppNew)}
+      ${sel('docInspectionNew','検査済証（新築）',['無','有'],d.docInspectionNew)}
+      ${sel('docExtension','増改築',['非該当','該当'],d.docExtension)}
+    </div>
+    ${d.docExtension==='該当'?`<div class="fg">
+      ${sel('docConfirmAppExt','確認済証（増改築）',['','有','無'],d.docConfirmAppExt)}
+      ${sel('docInspectionExt','検査済証（増改築）',['','有','無'],d.docInspectionExt)}
+    </div>`:''}
+    <div class="sub"><div class="sub-t">耐震（S56.5.31以前）</div><div class="fg">
+      ${sel('preNewEarthquake','S56.5.31以前着工',['非該当','該当'],d.preNewEarthquake)}
+      ${sel('docEarthquakeDiagnosisExist','耐震診断報告書',['','有','無'],d.docEarthquakeDiagnosisExist)}
+      ${sel('docEarthquakeNewStandard','新耐震基準適合',['','有','無'],d.docEarthquakeNewStandard)}
+      ${sel('docDefectInsurance','瑕疵保険付保証明書',['','有','無'],d.docDefectInsurance)}
+      ${sel('docEarthquakeCert','耐震基準適合証明書',['','有','無'],d.docEarthquakeCert)}
+    </div></div>
+    ${ta('docNote','書類備考',d.docNote)}
+  `)}
+
+  ${sm('DI','DI','災害関連',`
+    <div class="fg">
+      ${sel('developedLandDisasterArea','造成宅地防災区域',['外','内'],d.developedLandDisasterArea)}
+      ${sel('landslideWarningArea','土砂災害警戒区域',['外','内'],d.landslideWarningArea)}
+      ${sel('landslideSpecialArea','土砂特別警戒区域',['','外','内'],d.landslideSpecialArea)}
+      ${sel('tsunamiWarningArea','津波災害警戒区域',['外','内'],d.tsunamiWarningArea)}
+      ${sel('tsunamiSpecialArea','津波特別警戒区域',['','外','内'],d.tsunamiSpecialArea)}
+    </div>
+    ${ta('tsunamiNote','災害区域備考',d.tsunamiNote)}
+    <div class="sub"><div class="sub-t">水害ハザードマップ</div><div class="fg">
+      ${sel('floodHazardMap','洪水',['有','無'],d.floodHazardMap)}
+      ${fi('floodHazardDetail','詳細',d.floodHazardDetail)}
+      ${sel('rainwaterHazardMap','雨水出水',['無','有'],d.rainwaterHazardMap)}
+      ${fi('rainwaterHazardDetail','詳細',d.rainwaterHazardDetail)}
+      ${sel('stormSurgeHazardMap','高潮',['無','有'],d.stormSurgeHazardMap)}
+      ${fi('stormSurgeHazardDetail','詳細',d.stormSurgeHazardDetail)}
+    </div>
+    ${ta('hazardMapNote','ハザード備考',d.hazardMapNote)}</div>
+  `)}
+
+  ${sm('AS','AS','石綿・性能・建確',`
+    <div class="sub"><div class="sub-t">石綿</div><div class="fg">
+      ${sel('asbestosRecord','調査記録',['無','有'],d.asbestosRecord)}
+      ${fi('asbestosDetail','内容',d.asbestosDetail)}
+    </div></div>
+    <div class="sub"><div class="sub-t">住宅性能評価</div><div class="fg">
+      ${sel('performanceEval','該当',['非該当','該当'],d.performanceEval)}
+      ${d.performanceEval==='該当'?`${sel('perfDesignEval','設計評価書',['','有','無'],d.perfDesignEval)}
+      ${sel('perfConstructionEval','建設評価書',['','有','無'],d.perfConstructionEval)}`:''}
+    </div></div>
+    <div class="sub"><div class="sub-t">建築確認済証</div><div class="fg">
+      ${sel('confirmCertExist','確認済証',['','有','無','不明'],d.confirmCertExist)}
+      ${fi('confirmCertNo','番号',d.confirmCertNo)}
+      ${fi('confirmCertDate','発行日',d.confirmCertDate)}
+      ${sel('inspectionCertExist','検査済証',['','有','無','不明'],d.inspectionCertExist)}
+      ${fi('inspectionCertNo','番号',d.inspectionCertNo)}
+      ${fi('inspectionCertDate','発行日',d.inspectionCertDate)}
+    </div>
+    ${ta('confirmNote','建確備考',d.confirmNote)}</div>
+  `)}
+
+  ${sm('T1','T1','売買代金',`
+    <div class="fg">
+      ${fi('salePrice','売買代金（円）',d.salePrice)}
+      ${fi('saleTax','消費税等（円）',d.saleTax)}
+    </div>
+    <div id="paymentEntries">${(d.payments||[]).map((p,i)=>`<div class="entry">${(d.payments||[]).length>1?`<button class="rm-btn" onclick="rmPayment(${i})">✕</button>`:''}<div class="fg">
+      ${fiP(i,'purpose','目的',p.purpose)}
+      ${fiP(i,'amount','金額（円）',p.amount)}
+      ${fiP(i,'note','備考',p.note)}
+    </div></div>`).join('')}</div>
+    <button class="add-btn" onclick="addPayment()">＋ 金銭追加</button>
+  `)}
+
+  ${sm('T2','T2','解除・違約',`
+    <div class="sub"><div class="sub-t">契約解除</div><div class="fg">
+      ${sel('cancelDeposit','手付解除',['','無','有'],d.cancelDeposit)}
+      ${fi('cancelDepositDate','手付解除期日',d.cancelDepositDate)}
+      ${sel('cancelBreach','契約違反解除',['','無','有'],d.cancelBreach)}
+      ${sel('cancelFinance','融資特約解除',['','無','有'],d.cancelFinance)}
+      ${fi('cancelFinanceDate','解除期日',d.cancelFinanceDate)}
+      ${sel('cancelAntiSocial','反社排除条項',['','無','有'],d.cancelAntiSocial)}
+    </div>
+    ${ta('cancelNote','解除備考',d.cancelNote)}</div>
+    <div class="sub"><div class="sub-t">違約金</div><div class="fg">
+      ${sel('penaltyType','違約金種別',['','手付金額','代金10%','代金20%','その他'],d.penaltyType)}
+      ${fi('penaltyRate','金額/率',d.penaltyRate)}
+    </div></div>
+  `)}
+
+  ${sm('T3','T3','保全・ローン',`
+    <div class="sub"><div class="sub-t">手付金保全</div><div class="fg">
+      ${sel('depositProtection','保全措置',['','講じない','講じる'],d.depositProtection)}
+      ${fi('depositProtectionOrg','保全機関',d.depositProtectionOrg)}
+    </div></div>
+    <div class="sub"><div class="sub-t">支払金保全</div><div class="fg">
+      ${sel('paymentProtection','保全措置',['','講じない','講じる'],d.paymentProtection)}
+      ${fi('paymentProtectionOrg','保全機関',d.paymentProtectionOrg)}
+    </div></div>
+    <div class="sub"><div class="sub-t">ローン</div>
+    <div id="loanEntries">${(d.loans||[]).map((l,i)=>`<div class="entry">${(d.loans||[]).length>1?`<button class="rm-btn" onclick="rmLoan(${i})">✕</button>`:''}<div class="fg">
+      ${fiL(i,'bank','金融機関',l.bank)}
+      ${fiL(i,'amount','融資額（万円）',l.amount)}
+      ${selL(i,'mediation','斡旋',['','有','無'],l.mediation)}
+      ${fiL(i,'approvalDate','承認期日',l.approvalDate)}
+      ${fiL(i,'rate','金利（%）',l.rate)}
+      ${fiL(i,'period','期間（年）',l.period)}
+    </div></div>`).join('')}</div>
+    <button class="add-btn" onclick="addLoan()">＋ ローン追加</button></div>
+  `)}
+
+  ${sm('T4','T4','担保・割賦・清算',`
+    <div class="fg">
+      ${sel('warrantyMeasure','担保責任措置',['','講じる','講じない'],d.warrantyMeasure)}
+      ${fi('warrantyDetail','内容',d.warrantyDetail)}
+      ${sel('installment','割賦販売',['無','有'],d.installment)}
+      ${sel('areaClearance','面積清算',['無','有'],d.areaClearance)}
+    </div>
+    ${d.areaClearance==='有'?`<div class="fg">
+      ${fi('areaClearanceBase','基準面積（㎡）',d.areaClearanceBase)}
+      ${fi('areaClearanceUnitPrice','単価（円/㎡）',d.areaClearanceUnitPrice)}
+    </div>`:''}
+  `)}
+
+  ${sm('SP','SP','特約・備考',`
+    ${ta('specialConditions','特約事項',d.specialConditions)}
+    ${ta('acceptanceMatters','容認事項',d.acceptanceMatters)}
+    ${ta('generalNote','その他備考',d.generalNote)}
+  `)}
+
+  ${sm('EQ1','EQ1','【設備表】主要設備',`
+    <div class="sub"><div class="sub-t">給湯</div><div class="fg">
+      ${eqRow('eqHotWater','給湯器',d)}
+      ${chk('eqHotWaterType','種類',['電気','ガス','石油'],d)}
+      ${chk('eqHotWaterLocation','給湯箇所',['台所','浴室','洗面所'],d)}
+      ${eqRow('eqBalancedFlue','バランス釜',d)}
+      ${eqRow('eqSolarWater','太陽熱温水器',d)}
+    </div></div>
+    <div class="sub"><div class="sub-t">厨房</div><div class="fg">
+      ${eqRow('eqSink','流し台',d)}
+      ${eqRow('eqStove','コンロ・グリル',d)}
+      ${eqRow('eqRangeHood','レンジフード（換気扇）',d)}
+      ${eqRow('eqOven','オーブン',d)}
+      ${eqRow('eqWaterPurifier','浄水機',d)}
+      ${eqRow('eqDishwasher','食器洗い機',d)}
+    </div></div>
+    <div class="sub"><div class="sub-t">水廻り</div><div class="fg">
+      ${eqRow('eqShower','シャワー',d)}
+      ${eqRow('eqBathReheating','追焚き/足し湯/保温',d)}
+      ${eqRow('eqBathTub','風呂釜',d)}
+      ${eqRow('eqBathDryer','浴室乾燥',d)}
+      ${eqRow('eqWashstand','洗面設備',d)}
+      ${chk('eqWashstandType','機能',['鏡','シャワー','コンセント','くもり止め'],d)}
+      ${eqRow('eqToilet','トイレ',d)}
+      ${chk('eqToiletType','機能',['保温','洗浄','乾燥'],d)}
+      ${eqRow('eqLaundryPan','洗濯防水パン',d)}
+      ${chk('eqLaundryPanLocation','設置場所',['洗面所','その他'],d)}
+    </div></div>
+    <div class="sub"><div class="sub-t">空調</div><div class="fg">
+      ${eqRow('eqAC1','冷暖房機①',d)}
+      ${eqRow('eqAC2','冷暖房機②',d)}
+      ${eqRow('eqAC3','冷暖房機③',d)}
+      ${eqRow('eqCooler','冷房機',d)}
+      ${eqRow('eqHeater','暖房機',d)}
+      ${eqRow('eqFloorHeating','床暖房',d)}
+      ${eqRow('eqExhaust1','換気扇①',d)}
+      ${eqRow('eqExhaust2','換気扇②',d)}
+      ${eqRow('eqExhaust3','換気扇③',d)}
+      ${eqRow('eqVentilation','24時間換気システム',d)}
+    </div></div>
+    <div class="sub"><div class="sub-t">玄関関係</div><div class="fg">
+      ${eqRow('eqIntercom','インターホン',d)}
+      ${chk('eqIntercomType','機能',['TVモニター','録画','オートロック'],d)}
+      ${eqRow('eqDoorChime','ドアチャイム',d)}
+    </div></div>
+    ${ta('eqMainEquipNote','主要設備備考',d.eqMainEquipNote)}
+  `)}
+
+  ${sm('EQ2','EQ2','【設備表】その他設備',`
+    <div class="sub"><div class="sub-t">照明</div><div class="fg">
+      ${eqRowSimple('eqLighting','屋内照明器具',d)}
+      ${chk('eqLightingScope','引渡し範囲',['全部','一部'],d)}
+      ${eqRowSimple('eqOutdoorLight','屋外照明',d)}
+      ${chk('eqOutdoorLightLocation','設置箇所',['玄関','門','庭','カーポート','バルコニー'],d)}
+    </div></div>
+    <div class="sub"><div class="sub-t">収納</div><div class="fg">
+      ${eqRowSimple('eqCabinet','食器棚（造付）',d)}
+      ${eqRowSimple('eqHangCabinet','つり戸棚',d)}
+      ${fi('eqHangCabinetCount','個数',d.eqHangCabinetCount)}
+      ${chk('eqHangCabinetLocation','設置箇所',['台所','洗面所','トイレ'],d)}
+      ${eqRowSimple('eqUnderfloorStorage','床下収納',d)}
+      ${chk('eqUnderfloorStorageLocation','設置箇所',['台所','その他'],d)}
+      ${eqRowSimple('eqShoeBox','下駄箱',d)}
+    </div></div>
+    <div class="sub"><div class="sub-t">建具</div><div class="fg">
+      ${eqRowSimple('eqScreen','網戸',d)}
+      ${fi('eqScreenCount','枚数',d.eqScreenCount)}
+      ${eqRowSimple('eqShutter','雨戸',d)}
+      ${eqRowSimple('eqDoor','戸・扉',d)}
+      ${eqRowSimple('eqFusuma','ふすま',d)}
+      ${eqRowSimple('eqShoji','障子',d)}
+      ${eqRowSimple('eqTatami','畳',d)}
+    </div></div>
+    <div class="sub"><div class="sub-t">TV・その他</div><div class="fg">
+      ${eqRowSimple('eqTVAntenna','TVアンテナ',d)}
+      ${chk('eqTVAntennaType','種類',['単独','共同'],d)}
+      ${sel('eqSatAntenna','衛星アンテナ',['','有','無'],d.eqSatAntenna)}
+      ${chk('eqSatAntennaType','衛星種別',['BS','CS'],d)}
+      ${eqRowSimple('eqCurtainRail','カーテンレール',d)}
+      ${eqRowSimple('eqCurtain','カーテン',d)}
+      ${eqRowSimple('eqClothesLine','物干し',d)}
+      ${eqRowSimple('eqGarage','車庫・カーポート',d)}
+      ${eqRowSimple('eqShed','物置',d)}
+      ${eqRowSimple('eqGardenTree','庭木・庭石・灯ろう',d)}
+      ${fi('eqGardenTreeRemove','撤去するもの',d.eqGardenTreeRemove)}
+      ${eqRowSimple('eqFence','門・表札・塀・フェンス',d)}
+      ${fi('eqFenceRemove','撤去するもの',d.eqFenceRemove)}
+      ${eqRowSimple('eqFireAlarm','住宅用火災警報器',d)}
+      ${chk('eqFireAlarmLocation','設置箇所',['台所','寝室','階段室'],d)}
+    </div></div>
+    ${ta('eqOtherEquipNote','その他設備備考',d.eqOtherEquipNote)}
+  `)}
+
+  ${sm('EQ3','EQ3','【設備表】特定保守製品',`
+    <div class="fg">
+      ${sel('eqSpecialProduct','特定保守製品',['','有','無'],d.eqSpecialProduct)}
+      ${fi('eqSpecialProductType','製品種類（石油給湯機/石油ふろがま）',d.eqSpecialProductType)}
+      ${fi('eqSpecialProductLocation','設置場所',d.eqSpecialProductLocation)}
+    </div>
+  `)}
+
+  ${sm('PS1','PS1','【物件状況】①〜⑦ 建物の状況',`
+    <div class="sub"><div class="sub-t">①雨漏り</div><div class="fg">
+      ${sel('psRainLeak','状況',['発見していない','過去にあった','現在ある'],d.psRainLeak)}
+      ${d.psRainLeak!=='発見していない'?`${fi('psRainLeakLocation','箇所',d.psRainLeakLocation)}
+      ${sel('psRainLeakRepair','修理',['','未','済'],d.psRainLeakRepair)}
+      ${fi('psRainLeakDate','時期',d.psRainLeakDate)}`:''}
+    </div></div>
+    <div class="sub"><div class="sub-t">②シロアリの害</div><div class="fg">
+      ${sel('psTermite','状況',['発見していない','過去にあった','現在ある'],d.psTermite)}
+      ${sel('psTermitePrevention','予防工事',['','未','済'],d.psTermitePrevention)}
+      ${fi('psTermitePreventionDate','予防時期',d.psTermitePreventionDate)}
+      ${d.psTermite!=='発見していない'?`${fi('psTermitePastLocation','箇所',d.psTermitePastLocation)}
+      ${sel('psTermiteRepair','被害修理',['','未','済'],d.psTermiteRepair)}
+      ${fi('psTermiteRepairDate','修理時期',d.psTermiteRepairDate)}`:''}
+    </div></div>
+    <div class="sub"><div class="sub-t">③腐食</div><div class="fg">
+      ${sel('psRot','状況',['発見していない','発見している'],d.psRot)}
+      ${d.psRot==='発見している'?`${fi('psRotLocation','箇所',d.psRotLocation)}${fi('psRotStatus','状況詳細',d.psRotStatus)}`:''}
+    </div></div>
+    <div class="sub"><div class="sub-t">④給排水管の故障</div><div class="fg">
+      ${sel('psPipeFault','状況',['発見していない','発見している'],d.psPipeFault)}
+      ${d.psPipeFault==='発見している'?`${fi('psPipeLocation','箇所',d.psPipeLocation)}${fi('psPipeStatus','状況詳細',d.psPipeStatus)}`:''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑤建物の傾き・きしみ・不具合等</div><div class="fg">
+      ${sel('psTilt','状況',['発見していない','発見している'],d.psTilt)}
+      ${d.psTilt==='発見している'?`${fi('psTiltLocation','箇所',d.psTiltLocation)}${fi('psTiltStatus','状況詳細',d.psTiltStatus)}`:''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑥増改築</div><div class="fg">
+      ${sel('psRenovation','有無',['無','有','不明'],d.psRenovation)}
+      ${d.psRenovation==='有'?`${fi('psRenovationDate','時期',d.psRenovationDate)}
+      ${fi('psRenovationLocation','箇所',d.psRenovationLocation)}
+      ${fi('psRenovationBuilder','建設業者',d.psRenovationBuilder)}`:''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑦火災等の被害</div><div class="fg">
+      ${sel('psFire','有無',['無','有'],d.psFire)}
+      ${d.psFire==='有'?`${fi('psFireDate','時期',d.psFireDate)}
+      ${fi('psFireLocation','箇所',d.psFireLocation)}
+      ${fi('psFireStatus','状況',d.psFireStatus)}`:''}
+    </div></div>
+  `)}
+
+  ${sm('PS2','PS2','【物件状況】⑧〜⑬ 境界・土地',`
+    <div class="sub"><div class="sub-t">⑧境界、越境について</div><div class="fg">
+      ${sel('psBoundaryAgreement','取決め書',['無','有'],d.psBoundaryAgreement)}
+      ${sel('psBoundaryDispute','紛争',['無','有'],d.psBoundaryDispute)}
+      ${sel('psBoundaryMarker','境界標の有無',['全部有り','一部無し','全部無し'],d.psBoundaryMarker)}
+    </div>
+    ${ta('psBoundaryNote','境界標がない箇所・状況',d.psBoundaryNote)}
+    <div class="fg">
+      ${sel('psEncroachment','越境',['無','有'],d.psEncroachment)}
+      ${d.psEncroachment==='有'?fi('psEncroachmentDetail','場所・状況',d.psEncroachmentDetail):''}
+    </div>
+    ${ta('psEncroachmentInherit','引継事項',d.psEncroachmentInherit)}
+    </div>
+    <div class="sub"><div class="sub-t">⑨配管の状況</div><div class="fg">
+      ${sel('psPipeThirdParty','第三者敷地の利用',['無','有'],d.psPipeThirdParty)}
+      ${d.psPipeThirdParty==='有'?fi('psPipeThirdPartyType','種類（給水管/排水管/ガス管）',d.psPipeThirdPartyType):''}
+      ${sel('psPipeThirdPartyBuried','第三者の配管埋設',['無','有'],d.psPipeThirdPartyBuried)}
+      ${d.psPipeThirdPartyBuried==='有'?fi('psPipeThirdPartyBuriedType','種類',d.psPipeThirdPartyBuriedType):''}
+    </div>
+    ${ta('psPipeNote','箇所・状況',d.psPipeNote)}</div>
+    <div class="sub"><div class="sub-t">⑩地盤の沈下・軟弱等</div><div class="fg">
+      ${sel('psGroundSink','状況',['発見していない','発見している'],d.psGroundSink)}
+      ${d.psGroundSink==='発見している'?fi('psGroundSinkStatus','状況詳細',d.psGroundSinkStatus):''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑪敷地内残存物等</div><div class="fg">
+      ${sel('psRemains','有無',['無','有'],d.psRemains)}
+      ${d.psRemains==='有'?`${fi('psRemainsType','種類',d.psRemainsType)}${fi('psRemainsLocation','場所',d.psRemainsLocation)}`:''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑫土壌汚染等に関する情報</div><div class="fg">
+      ${sel('psSoilContamination','有無',['無','有'],d.psSoilContamination)}
+      ${d.psSoilContamination==='有'?fi('psSoilContaminationDetail','概要',d.psSoilContaminationDetail):''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑬浸水等の被害</div><div class="fg">
+      ${sel('psFloodDamage','有無',['無','有'],d.psFloodDamage)}
+      ${d.psFloodDamage==='有'?`${fi('psFloodDate','時期',d.psFloodDate)}${fi('psFloodDegree','程度',d.psFloodDegree)}`:''}
+    </div></div>
+    <div class="sub"><div class="sub-t">漏水（マンション用）</div><div class="fg">
+      ${sel('psWaterLeak','有無',['無','有'],d.psWaterLeak)}
+      ${d.psWaterLeak==='有'?`${fi('psWaterLeakDate','時期',d.psWaterLeakDate)}${fi('psWaterLeakLocation','箇所',d.psWaterLeakLocation)}`:''}
+    </div></div>
+  `)}
+
+  ${sm('PS3','PS3','【物件状況】⑭〜⑳ 周辺環境',`
+    <div class="sub"><div class="sub-t">⑭近隣の建築計画</div><div class="fg">
+      ${sel('psNeighborPlan','状況',['知らない','知っている'],d.psNeighborPlan)}
+      ${d.psNeighborPlan==='知っている'?fi('psNeighborPlanDetail','概要',d.psNeighborPlanDetail):''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑮騒音・振動・臭気等</div><div class="fg">
+      ${sel('psNoise','有無',['無','有'],d.psNoise)}
+      ${d.psNoise==='有'?fi('psNoiseStatus','状況',d.psNoiseStatus):''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑯電波障害</div><div class="fg">
+      ${sel('psRadioInterference','有無',['無','有'],d.psRadioInterference)}
+      ${d.psRadioInterference==='有'?fi('psRadioDegree','程度',d.psRadioDegree):''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑰周辺環境に影響を及ぼす施設等</div><div class="fg">
+      ${sel('psEnvFacility','状況',['知らない','知っている'],d.psEnvFacility)}
+      ${d.psEnvFacility==='知っている'?fi('psEnvFacilityStatus','状況',d.psEnvFacilityStatus):''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑱近隣との申し合わせ事項等</div>
+    ${ta('psNeighborAgreement','内容',d.psNeighborAgreement)}
+    </div>
+    <div class="sub"><div class="sub-t">⑲事件・事故・火災等</div><div class="fg">
+      ${sel('psIncident','状況',['知らない','知っている'],d.psIncident)}
+      ${d.psIncident==='知っている'?fi('psIncidentDetail','概要',d.psIncidentDetail):''}
+    </div></div>
+    <div class="sub"><div class="sub-t">⑳その他</div>
+    ${ta('psOtherStatus','内容',d.psOtherStatus)}
+    </div>
+  `)}
+
+  ${sm('PS4','PS4','【物件状況】資料等①〜⑩',`
+    <div class="fg">
+      ${sel('psDocDesign','①設計図書等',['無','有'],d.psDocDesign)}
+      ${d.psDocDesign==='有'?`${sel('psDocDesignHandover','引渡し',['する','しない'],d.psDocDesignHandover)}${fi('psDocDesignName','資料名',d.psDocDesignName)}`:''}
+      ${fi('psDocDeveloper','分譲業者',d.psDocDeveloper)}
+      ${fi('psDocBuilder','施工業者',d.psDocBuilder)}
+      ${sel('psDocRenovationHistory','②増改築履歴資料',['無','有'],d.psDocRenovationHistory)}
+      ${sel('psDocSurveyReport','③建物状況調査報告書',['無','有'],d.psDocSurveyReport)}
+      ${sel('psDocPerformanceEval','④住宅性能評価資料',['無','有'],d.psDocPerformanceEval)}
+      ${sel('psDocPeriodicReport','⑤定期調査報告書',['無','有'],d.psDocPeriodicReport)}
+      ${sel('psDocAsbestos','⑥石綿調査資料',['無','有'],d.psDocAsbestos)}
+      ${sel('psDocEarthquakeCurrent','⑦耐震診断結果',['無','有'],d.psDocEarthquakeCurrent)}
+      ${sel('psDocEarthquakeOther','⑧その他耐震資料',['無','有'],d.psDocEarthquakeOther)}
+      ${sel('psDocPreviousOwner','⑨前所有者資料',['無','有'],d.psDocPreviousOwner)}
+      ${d.psDocPreviousOwner==='有'?fi('psDocPreviousOwnerDetail','内容',d.psDocPreviousOwnerDetail):''}
+      ${fi('psDocBroker','⑩取得時不動産流通業者',d.psDocBroker)}
+    </div>
+    <div class="sub"><div class="sub-t">備考</div><div class="fg">
+      ${fi('psSepticCompany','浄化槽業者 会社名',d.psSepticCompany)}
+      ${fi('psSepticTel','浄化槽業者 TEL',d.psSepticTel)}
+      ${fi('psPropaneCompany','プロパンガス業者 会社名',d.psPropaneCompany)}
+      ${fi('psPropaneTel','プロパンガス業者 TEL',d.psPropaneTel)}
+    </div>
+    ${ta('psRemarkNote','備考（その他）',d.psRemarkNote)}
+    ${ta('psDocNote','資料備考',d.psDocNote)}
+    </div>
+  `)}
+
+  ${sm('PS5','PS5','【物件状況】管理費等変更予定',`
+    <div class="fg">
+      ${sel('psCondoFeeChange','管理費等変更予定',['無','有','協議中'],d.psCondoFeeChange)}
+      ${fi('psCondoFeeChangeDate','変更時期',d.psCondoFeeChangeDate)}
+      ${sel('psCondoAssocFee','自治会費',['無','有'],d.psCondoAssocFee)}
+      ${d.psCondoAssocFee==='有'?fi('psCondoAssocFeeAmount','月額（円）',d.psCondoAssocFeeAmount):''}
+      ${sel('psCondoMajorRepair','大規模修繕予定',['無','有','協議中'],d.psCondoMajorRepair)}
+      ${fi('psCondoMajorRepairDate','予定時期',d.psCondoMajorRepairDate)}
+      ${sel('psCondoMajorRepairExtraFee','臨時負担金',['無','有','協議中'],d.psCondoMajorRepairExtraFee)}
+      ${d.psCondoMajorRepairExtraFee!=='無'?fi('psCondoMajorRepairExtraAmount','金額（円）',d.psCondoMajorRepairExtraAmount):''}
+    </div>
+    ${ta('psCondoMeetingNote','管理組合集会討議事項',d.psCondoMeetingNote)}
+  `)}
+  `;
+  bindEvents();
+}
+
+// ===== Events =====
+function bindEvents(){
+  const d=P[CI];
+  document.querySelectorAll('[data-f]').forEach(el=>{
+    el.addEventListener(el.tagName==='SELECT'?'change':'input',e=>{
+      const field=e.target.dataset.f;
+      if(field.startsWith('land_'))return;
+      d[field]=e.target.value;
+      if(field==='reportType'){
+        applyReportPresetToProperty(d,e.target.value);
+        save();render();return;
+      }
+      save();
+      const rerender=['specialUseDistrict','landReadjustment','docExtension','preNewEarthquake',
+        'performanceEval','areaClearance','siteAreaLimit','electricPoleOnSite',
+        'psRainLeak','psTermite','psRot','psPipeFault','psTilt','psRenovation','psFire',
+        'psWaterLeak','psFloodDamage','psSoilContamination','psRemains','psEncroachment',
+        'psPipeThirdParty','psPipeThirdPartyBuried','psNeighborPlan','psNoise',
+        'psRadioInterference','psEnvFacility','psIncident','psDocDesign','psDocPreviousOwner',
+        'psCondoAssocFee','psCondoMajorRepairExtraFee',
+        'eqHotWater','eqBalancedFlue','eqSolarWater','eqSink','eqStove','eqRangeHood','eqOven',
+        'eqWaterPurifier','eqDishwasher','eqShower','eqBathReheating','eqBathTub','eqBathDryer',
+        'eqWashstand','eqToilet','eqLaundryPan','eqAC1','eqAC2','eqAC3','eqCooler','eqHeater',
+        'eqFloorHeating','eqExhaust1','eqExhaust2','eqExhaust3',
+        'eqVentilation','eqIntercom','eqDoorChime','psGroundSink'];
+      if(rerender.includes(field))render();
+    });
+  });
+  document.querySelectorAll('[data-ri]').forEach(el=>{
+    el.addEventListener(el.tagName==='SELECT'?'change':'input',e=>{
+      d.roads[+e.target.dataset.ri][e.target.dataset.rf]=e.target.value;save();
+    });
+  });
+  document.querySelectorAll('[data-pi]').forEach(el=>{
+    el.addEventListener('input',e=>{d.payments[+e.target.dataset.pi][e.target.dataset.pf]=e.target.value;save();});
+  });
+  document.querySelectorAll('[data-li]').forEach(el=>{
+    el.addEventListener(el.tagName==='SELECT'?'change':'input',e=>{
+      d.loans[+e.target.dataset.li][e.target.dataset.lf]=e.target.value;save();
+    });
+  });
+  document.querySelectorAll('[data-f^="land_"]').forEach(el=>{
+    el.addEventListener(el.tagName==='SELECT'?'change':'input',e=>{
+      const[_,idx,field]=e.target.dataset.f.split('_');
+      d.lands[+idx][field]=e.target.value;save();
+    });
+  });
+  document.querySelectorAll('[data-law]').forEach(el=>{
+    el.addEventListener('change',e=>{
+      const n=+e.target.dataset.law;
+      if(e.target.checked&&!d.applicableLaws.includes(n))d.applicableLaws.push(n);
+      else if(!e.target.checked){const i=d.applicableLaws.indexOf(n);if(i>-1)d.applicableLaws.splice(i,1);}
+      save();render();
+    });
+  });
+  document.querySelectorAll('[data-law-note]').forEach(el=>{
+    el.addEventListener('input',e=>{
+      const key=e.target.dataset.lawNote;
+      if(!d.lawDetails)d.lawDetails={};
+      if(e.target.value.trim())d.lawDetails[key]=e.target.value;
+      else delete d.lawDetails[key];
+      save();
+    });
+  });
+  document.querySelectorAll('[data-block]').forEach(el=>{
+    el.addEventListener('change',e=>{
+      if(!d.sectionVisibility)d.sectionVisibility=defaultSectionVisibility(d.reportType);
+      d.sectionVisibility[e.target.dataset.block]=e.target.checked;
+      save();render();
+    });
+  });
+  document.querySelectorAll('[data-sud]').forEach(el=>{
+    el.addEventListener('change',e=>{
+      const s=e.target.dataset.sud;
+      if(!d.specialUseDistrictTypes)d.specialUseDistrictTypes=[];
+      if(e.target.checked&&!d.specialUseDistrictTypes.includes(s))d.specialUseDistrictTypes.push(s);
+      else if(!e.target.checked){const i=d.specialUseDistrictTypes.indexOf(s);if(i>-1)d.specialUseDistrictTypes.splice(i,1);}
+      save();
+    });
+  });
+  document.querySelectorAll('[data-chk]').forEach(el=>{
+    el.addEventListener('change',e=>{
+      const field=e.target.dataset.chk;
+      const v=e.target.value;
+      if(!Array.isArray(d[field]))d[field]=[];
+      if(e.target.checked&&!d[field].includes(v))d[field].push(v);
+      else if(!e.target.checked){const i=d[field].indexOf(v);if(i>-1)d[field].splice(i,1);}
+      save();
+    });
+  });
+}
+
+function togSec(id){
+  const s=document.getElementById(`sec-${id}`);
+  s.querySelector('.section-header').classList.toggle('collapsed');
+  s.querySelector('.section-body').classList.toggle('collapsed');
+}
+
+function addLand(){P[CI].lands.push({address:'',number:'',category:'宅地',area:'',share:'1/1'});render();save();}
+function rmLand(i){if(P[CI].lands.length>1){P[CI].lands.splice(i,1);render();save();}}
+function addRoad(){P[CI].roads.push({pubpriv:'公道',roadClassNo:'',direction:'',width:'',frontage:'',roadPosDesigDate:'',roadPosDesigNo:''});render();save();}
+function rmRoad(i){if(P[CI].roads.length>1){P[CI].roads.splice(i,1);render();save();}}
+function addPayment(){P[CI].payments.push({purpose:'',amount:'',note:''});render();save();}
+function rmPayment(i){if(P[CI].payments.length>1){P[CI].payments.splice(i,1);render();save();}}
+function addLoan(){P[CI].loans.push({bank:'',amount:'',mediation:'',approvalDate:'',rate:'',period:'',repayMethod:'',guarantee:'',fee:''});render();save();}
+function rmLoan(i){if(P[CI].loans.length>1){P[CI].loans.splice(i,1);render();save();}}
+
+function switchP(i){CI=i;renderTabs();render();}
+function addP(){P.push(emp());CI=P.length-1;renderTabs();render();save();}
+function rmP(i){if(P.length<=1)return;if(!confirm('削除しますか？'))return;P.splice(i,1);if(CI>=P.length)CI=P.length-1;renderTabs();render();save();}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=P.map((p,i)=>{
+    const n=p.propertyName||`物件${i+1}`;
+    return `<div class="tab${i===CI?' active':''}" onclick="switchP(${i})">${H(n)}${P.length>1?`<span style="margin-left:4px;font-size:10px;opacity:0.6" onclick="event.stopPropagation();rmP(${i})">✕</span>`:''}</div>`;
+  }).join('')+`<div class="tab add" onclick="addP()">＋</div>`;
+}
+
+function getExportData(){return{version:'3.0',exportDate:new Date().toISOString(),properties:P};}
+function exportJSON(){
+  const j=JSON.stringify(getExportData(),null,2);
+  const b=new Blob([j],{type:'application/json'});const u=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=u;a.download=`yakusho-memo-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(u);
+  toast('JSONを保存しました');
+}
+function copyToClipboard(){
+  const j=JSON.stringify(getExportData(),null,2);
+  navigator.clipboard.writeText(j).then(()=>toast('コピーしました')).catch(()=>{
+    const t=document.createElement('textarea');t.value=j;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);
+    toast('コピーしました');
+  });
+}
+function importJSON(){
+  const t=document.getElementById('importJson').value.trim();if(!t)return;
+  try{
+    const d=JSON.parse(t);
+    if(d.properties&&Array.isArray(d.properties))P=d.properties;
+    else if(Array.isArray(d))P=d;else P=[d];
+    P=P.map(normalizeProperty);
+    CI=0;renderTabs();render();save();toast('インポートしました');
+  }catch(e){toast('JSON解析エラー: '+e.message);}
+}
+function clearAll(){if(!confirm('すべてリセットしますか？'))return;P=[emp()];CI=0;localStorage.removeItem('ym3');renderTabs();render();toast('リセットしました');}
+function save(){try{localStorage.setItem('ym3',JSON.stringify(P));}catch(e){}}
+function load(){
+  try{const s=localStorage.getItem('ym3');if(s){P=JSON.parse(s);if(!Array.isArray(P)||!P.length)P=[emp()];
+    P=P.map(normalizeProperty);
+  }}catch(e){P=[emp()];}
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+load();renderTabs();render();
+</script>
+</body>
+</html>
